@@ -1,0 +1,32 @@
+name: CI
+
+# Bonus-Aufgabe: ein einfacher CI-Workflow, der bei jedem Push läuft.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: Prüfen, ob alle 7 Tagebuch-Dateien existieren
+        run: |
+          for n in 1 2 3 4 5 6 7; do
+            if [ ! -f "tag$n.md" ]; then
+              echo "❌ tag$n.md fehlt!"
+              exit 1
+            fi
+          done
+          echo "✅ Alle 7 Tagebuch-Dateien sind da."
+
+      - name: Sicherstellen, dass keine .env eingecheckt wurde
+        run: |
+          if git ls-files | grep -E '(^|/)\.env'; then
+            echo "❌ Eine .env-Datei ist im Repo — das darf nicht sein!"
+            exit 1
+          fi
+          echo "✅ Keine Secrets im Repo."
